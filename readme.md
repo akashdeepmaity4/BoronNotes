@@ -36,7 +36,7 @@ Boron Notes is the markdown-focused version of Boron Code. It is an ultra-lightw
 | `Ctrl + X` | Cut selected text | Executes `document.execCommand('cut')` |
 | `Ctrl + C` | Copy selected text | Executes `document.execCommand('copy')` |
 | `Ctrl + V` | Paste copied text | Standard native canvas paste |
-| `Ctrl + K` -> `Ctrl + O` | Open directory picker | Triggers folder input picker |
+| `Ctrl + K` -> `O` | Open directory picker | Triggers folder input picker |
 | `Ctrl + O` | Open single file picker | Triggers file input picker |
 
 ## How to Use
