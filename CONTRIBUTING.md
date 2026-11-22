@@ -7,7 +7,7 @@ Please take a moment to review this document before you get started.
 ---
 
 
-## 🐛 How to Report a Bug
+## How to Report a Bug
 
 If you find a bug, please check the [Issues page](link-to-issues) first to see if it has already been reported. If it hasn't, please open a new issue and include:
 
@@ -18,7 +18,7 @@ If you find a bug, please check the [Issues page](link-to-issues) first to see i
 *   **Screenshots or code snippets** if applicable.
 
 
-## 💻 Local Development Setup
+## Local Development Setup
 
 To set up the project locally, follow these steps:
 
@@ -37,7 +37,7 @@ To set up the project locally, follow these steps:
     git checkout -b feature/your-feature-name
     ```
 
-## 🧪 Testing & Linting
+## Testing & Linting
 
 Before submitting your code, please ensure it meets our quality standards:
 
@@ -45,7 +45,7 @@ Before submitting your code, please ensure it meets our quality standards:
 *   **Run Unit Tests**: All tests must pass before a merge. Run tests using `[e.g., npm test / pytest]`.
 *   **Write New Tests**: If you are adding a feature or fixing a bug, please write tests that cover your changes.
 
-## 🚀 Pull Request Checklist
+## Pull Request Checklist
 
 When you are ready to submit your changes, open a Pull Request (PR) against our `main` (or `trials`) branch. Make sure your PR includes:
 
@@ -56,7 +56,7 @@ When you are ready to submit your changes, open a Pull Request (PR) against our 
 
 Once submitted, a maintainer will review your PR. We may ask for changes or clarifications before merging.
 
-## ❓ Need Help?
+## Need Help?
 
 If you have questions or get stuck, feel free to open a discussion by dropping a comment in your open issue/PR.
 
