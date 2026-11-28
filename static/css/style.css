@@ -1,6 +1,6 @@
 :root {
   --bg-dark: #181818;
-  --bg-sidebar: #121212;
+  --bg-sidebar: #181818;
   --bg-header: #1a1a1a;
   --bg-hover: #252525;
   --bg-active: #1f1f1f;
@@ -18,7 +18,7 @@
 
 body.theme-dark {
   --bg-dark: #181818;
-  --bg-sidebar: #121212;
+  --bg-sidebar: #181818;
   --bg-header: #1a1a1a;
   --bg-hover: #252525;
   --bg-active: #1f1f1f;
