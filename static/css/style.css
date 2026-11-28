@@ -1,7 +1,7 @@
 :root {
-  --bg-dark: #0e0e0e;
-  --bg-sidebar: #101010;
-  --bg-header: #141414;
+  --bg-dark: #181818;
+  --bg-sidebar: #121212;
+  --bg-header: #1a1a1a;
   --bg-hover: #252525;
   --bg-active: #1f1f1f;
   --Boron-accent: #e3a004;
@@ -15,10 +15,11 @@
   color-scheme: dark;
 }
 
+
 body.theme-dark {
-  --bg-dark: #0e0e0e;
-  --bg-sidebar: #101010;
-  --bg-header: #141414;
+  --bg-dark: #181818;
+  --bg-sidebar: #121212;
+  --bg-header: #1a1a1a;
   --bg-hover: #252525;
   --bg-active: #1f1f1f;
   --text-main: #d0d0d0;
