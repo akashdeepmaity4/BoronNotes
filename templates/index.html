@@ -94,22 +94,11 @@
       </div>
     </div>
 
-    <!-- View Menu Dropdown Wrapper -->
-    <div class="menu-dropdown-container">
-      <button class="menu-item" id="view-menu-btn">View</button>
-      <div id="view-dropdown" class="app-dropdown-menu hidden">
-        <div class="dropdown-item" data-action="toggle-line-numbers">
-          <span id="lines-status-text">Hide Line Numbers</span>
-        </div>
-      </div>
-    </div>
-
     <div class="menu-dropdown-container">
       <button class="menu-item" id="theme-menu-btn" aria-haspopup="true" aria-expanded="false">Theme</button>
       <div id="theme-dropdown" class="app-dropdown-menu hidden" role="menu" aria-labelledby="theme-menu-btn">
         <div class="dropdown-item" data-theme="dark" role="menuitem">Dark</div>
         <div class="dropdown-item" data-theme="light" role="menuitem">Light</div>
-        <div class="dropdown-item" data-theme="nova" role="menuitem">Nova</div>
         <div class="dropdown-item" data-theme="amoled" role="menuitem">AMOLED</div>
       </div>
     </div>
@@ -185,6 +174,7 @@
       </div>
       <!--Main text box-->
       <div class="editor-grid-container">
+        <div class="line-gutter" id="lineGutter" aria-hidden="true"></div>
         <div class="text-canvas" contenteditable="true" id="textCanvas"></div>
 
         <!-- Read-only viewers for assets (png/jpg) and documents (pdf/doc) -->

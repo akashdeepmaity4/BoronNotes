@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const notesToggleBtn = document.getElementById('notesToggleBtn');
   const logoBtn = document.getElementById('logoBtn');
   const textCanvas = document.getElementById('textCanvas');
+  const lineGutter = document.getElementById('lineGutter');
   const treeContainer = document.querySelector('.tree-view');
   const saveFileBtn = document.getElementById('saveFileBtn');
   const activeFileName = document.getElementById('activeFileName');
@@ -97,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // the actual selection, which is harmless and idempotent).
     discardEditorState();
     setEditable(true);
-    updateLineNumbers();
+    updateLineGutter();
 
     // Prefer a writable file handle when the host supports the File System
     // Access API. A regular <input type="file"> only provides a read-only
@@ -144,16 +145,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const fileDropdown = document.getElementById('file-dropdown');
   const editMenuBtn = document.getElementById('edit-menu-btn');
   const editDropdown = document.getElementById('edit-dropdown');
-  const viewMenuBtn = document.getElementById('view-menu-btn');
-  const viewDropdown = document.getElementById('view-dropdown');
   const themeMenuBtn = document.getElementById('theme-menu-btn');
   const themeDropdown = document.getElementById('theme-dropdown');
   const settingsMenuBtn = document.getElementById('settings-menu-btn');
   const settingsDropdown = document.getElementById('settings-dropdown');
   const helpMenuBtn = document.getElementById('help-menu-btn');
   const helpDropdown = document.getElementById('help-dropdown');
-
-  const linesStatusText = document.getElementById('lines-status-text');
 
   // Settings Sub-Panel Elements
   const fontSettingsToggle = document.getElementById('font-settings-toggle');
@@ -166,29 +163,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Base GitHub Repository URL
   const GITHUB_REPO_URL = 'https://github.com/akashdeepmaity4/BoronCode/blob/main';
 
-  // Line Numbers Sidebar Container Setup
-  const gridContainer = document.querySelector('.editor-grid-container');
-  let lineNumbersContainer = document.querySelector('.line-numbers');
 
-  if (gridContainer && !lineNumbersContainer) {
-    lineNumbersContainer = document.createElement('div');
-    lineNumbersContainer.className = 'line-numbers hidden';
-    lineNumbersContainer.contentEditable = 'false';
-    lineNumbersContainer.setAttribute('aria-hidden', 'true');
-    gridContainer.insertBefore(lineNumbersContainer, textCanvas);
-  }
-
-  // Set Default View Menu Labels
-  if (linesStatusText) linesStatusText.textContent = 'Show Line Numbers';
-
-  const themeClasses = ['theme-dark', 'theme-light', 'theme-nova', 'theme-amoled'];
+  const themeClasses = ['theme-dark', 'theme-light', 'theme-amoled'];
   function setTheme(theme) {
-    if (!['dark', 'light', 'nova', 'amoled'].includes(theme)) theme = 'dark';
+    if (!['dark', 'light', 'amoled'].includes(theme)) theme = 'dark';
     document.body.classList.remove(...themeClasses, 'root-light', 'root-dark');
     document.body.classList.add(`theme-${theme}`);
-    // Keep the existing light and dark CSS hooks working with the current stylesheet.
     if (theme === 'light') document.body.classList.add('root-light');
-    else if (theme === 'dark') document.body.classList.add('root-dark');
   }
   setTheme('dark');
 
@@ -248,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (markdownPreview) markdownPreview.classList.add('hidden');
     if (textCanvas) textCanvas.classList.remove('hidden');
-    if (lineNumbersContainer) lineNumbersContainer.classList.add('hidden');
+    updateLineGutter();
   }
 
   // Decide how a given extension should be presented.
@@ -283,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ));
       });
     }
-    updateLineNumbers();
+    updateLineGutter();
   }
 
   // Load a File object picked from disk (File API), enforcing the allowlist.
@@ -371,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hideAllViewers();
     setEditable(false);
     if (textCanvas) textCanvas.classList.add('hidden');
-    if (lineNumbersContainer) lineNumbersContainer.classList.add('hidden');
+    updateLineGutter();
     if (assetBadge) assetBadge.textContent = `Read-only asset — ${name}`;
     if (assetImage) assetImage.src = src;
     if (assetViewer) assetViewer.classList.remove('hidden');
@@ -382,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hideAllViewers();
     setEditable(false);
     if (textCanvas) textCanvas.classList.add('hidden');
-    if (lineNumbersContainer) lineNumbersContainer.classList.add('hidden');
+    updateLineGutter();
 
     const inlineCapable = ['pdf', 'txt', 'docx'].includes(ext);
     if (docFrame) {
@@ -607,7 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     markdownBody.innerHTML = renderMarkdown(getPlainTextFromCanvas());
     markdownPreview.classList.remove('hidden');
     if (textCanvas) textCanvas.classList.add('hidden');
-    if (lineNumbersContainer) lineNumbersContainer.classList.add('hidden');
+    updateLineGutter();
     setEditable(false);
     markdownPreviewOn = true;
     if (markdownBadge) {
@@ -621,7 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
     markdownPreview.classList.add('hidden');
     if (textCanvas) textCanvas.classList.remove('hidden');
     setEditable(true);
-    updateLineNumbers();
+    updateLineGutter();
     markdownPreviewOn = false;
   }
 
@@ -646,6 +627,39 @@ document.addEventListener('DOMContentLoaded', () => {
       text = temp.textContent || temp.innerText || '';
     }
     return text.replace(/\u00A0/g, ' ');
+  }
+
+  function getEditorLineCount() {
+    const text = getPlainTextFromCanvas();
+    if (text === '') return 1;
+    // contentEditable innerText reports a terminal '\n' for the editable block;
+    // stripping it avoids counting a phantom trailing line.
+    const normalized = text.replace(/\n$/, '');
+    if (normalized === '') return 1;
+    return normalized.split(/\r\n|\r|\n/).length;
+  }
+
+  function syncLineGutterMetrics() {
+    if (!lineGutter || !textCanvas) return;
+    const style = window.getComputedStyle(textCanvas);
+    lineGutter.style.fontSize = style.fontSize;
+    lineGutter.style.lineHeight = style.lineHeight;
+    lineGutter.style.fontFamily = style.fontFamily;
+    lineGutter.style.paddingTop = style.paddingTop;
+    lineGutter.style.paddingBottom = style.paddingBottom;
+  }
+
+  function updateLineGutter() {
+    if (!lineGutter || !textCanvas) return;
+    const hidden = textCanvas.classList.contains('hidden');
+    lineGutter.classList.toggle('hidden', hidden);
+    if (hidden) return;
+    syncLineGutterMetrics();
+    const count = getEditorLineCount();
+    let out = '';
+    for (let i = 1; i <= count; i++) out += i + (i < count ? '\n' : '');
+    if (lineGutter.textContent !== out) lineGutter.textContent = out;
+    lineGutter.scrollTop = textCanvas.scrollTop;
   }
 
   // --- Sidebar Mechanics ---
@@ -679,7 +693,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bindMenuToggle(fileMenuBtn, fileDropdown);
   bindMenuToggle(editMenuBtn, editDropdown);
-  bindMenuToggle(viewMenuBtn, viewDropdown);
   bindMenuToggle(themeMenuBtn, themeDropdown);
   bindMenuToggle(settingsMenuBtn, settingsDropdown);
   bindMenuToggle(helpMenuBtn, helpDropdown);
@@ -821,45 +834,6 @@ document.addEventListener('DOMContentLoaded', () => {
           break;
         case 'select-all':
           document.execCommand('selectAll');
-          break;
-      }
-    });
-  }
-
-  // --- Line Numbers Generator ---
-  function updateLineNumbers() {
-    if (!lineNumbersContainer || lineNumbersContainer.classList.contains('hidden')) return;
-    if (!textCanvas) return;
-
-    const lines = textCanvas.innerHTML.split(/<div>|<br\s*\/?>|<p>/gi);
-    const lineCount = Math.max(1, lines.length);
-
-    let numsHtml = '';
-    for (let i = 1; i <= lineCount; i++) {
-      numsHtml += `<span>${i}</span>`;
-    }
-    lineNumbersContainer.innerHTML = numsHtml;
-  }
-
-  // --- View Dropdown Router ---
-  if (viewDropdown) {
-    viewDropdown.addEventListener('click', (e) => {
-      const item = e.target.closest('.dropdown-item');
-      if (!item || item.classList.contains('disabled')) return;
-
-      const action = item.dataset.action;
-      closeAllDropdowns();
-
-      switch (action) {
-        case 'toggle-line-numbers':
-          if (lineNumbersContainer) {
-            const isVisible = lineNumbersContainer.classList.toggle('hidden');
-            const shown = !isVisible;
-            if (shown) updateLineNumbers();
-            if (linesStatusText) {
-              linesStatusText.textContent = shown ? 'Hide Line Numbers' : 'Show Line Numbers';
-            }
-          }
           break;
       }
     });
@@ -1215,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetEditorState() {
     discardEditorState();
     setEditable(true);
-    updateLineNumbers();
+    updateLineGutter();
   }
 
   let autoSaveTimeout = null;
@@ -1231,8 +1205,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Canvas Behavior ---
   if (textCanvas) {
     textCanvas.addEventListener('input', () => {
-      updateLineNumbers();
+      updateLineGutter();
       triggerAutoSave();
+    });
+
+    textCanvas.addEventListener('scroll', () => {
+      if (lineGutter) lineGutter.scrollTop = textCanvas.scrollTop;
     });
 
     textCanvas.addEventListener('keydown', (e) => {
@@ -1254,7 +1232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         range.setEndAfter(tabNode);
         sel.removeAllRanges();
         sel.addRange(range);
-        updateLineNumbers();
+        updateLineGutter();
       }
     });
 
@@ -1267,9 +1245,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const formatted = sanitizeHTML(text);
 
       document.execCommand('insertHTML', false, formatted);
-      updateLineNumbers();
+      updateLineGutter();
     });
   }
+
+  window.addEventListener('resize', updateLineGutter);
+  updateLineGutter();
 
   // --- Keyboard Shortcuts Listener ---
   document.addEventListener('keydown', (e) => {
@@ -1356,19 +1337,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isCtrl && !e.shiftKey && key === 'z') {
         e.preventDefault();
         document.execCommand('undo');
-        updateLineNumbers();
+        updateLineGutter();
         return;
       }
       if (isCtrl && key === 'y') {
         e.preventDefault();
         document.execCommand('redo');
-        updateLineNumbers();
+        updateLineGutter();
         return;
       }
       if (isCtrl && key === 'x') {
         e.preventDefault();
         document.execCommand('cut');
-        updateLineNumbers();
+        updateLineGutter();
         return;
       }
       if (isCtrl && key === 'c') {
@@ -1402,7 +1383,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // document so only the selected folder's contents remain.
         discardEditorState();
         setEditable(true);
-        updateLineNumbers();
+        updateLineGutter();
         if (folderPicker) folderPicker.click();
       } else if (isCtrl) {
         e.preventDefault();
@@ -1453,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // the editor shows only what this folder provides.
         discardEditorState();
         setEditable(true);
-        updateLineNumbers();
+        updateLineGutter();
 
         // Some hosts (notably WebView2 on Windows) do not populate
         // webkitRelativePath. Fall back to the file name so a folder still
@@ -1548,7 +1529,7 @@ document.addEventListener('DOMContentLoaded', () => {
           setActiveDocument(null, handle, handle.name);
           currentFileExt = getExtension(handle.name) || currentFileExt;
           if (textCanvas) textCanvas.replaceChildren();
-          updateLineNumbers();
+          updateLineGutter();
           return;
         }
       } catch (err) {
@@ -1584,8 +1565,7 @@ document.addEventListener('DOMContentLoaded', () => {
           setActiveDocument(normalizePath(`${targetDir}/${fileName}`), null, fileName);
           currentFileExt = getExtension(fileName) || currentFileExt;
           if (textCanvas) textCanvas.replaceChildren();
-          updateLineNumbers();
-        } else {
+          } else {
           alert(data.message || 'Could not create the file.');
         }
       })
